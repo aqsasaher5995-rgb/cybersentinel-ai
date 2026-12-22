@@ -1,0 +1,12 @@
+# Builds the React dashboard, then serves it with Caddy (which also gets the HTTPS certificate automatically).
+FROM node:20-alpine AS build
+WORKDIR /w
+COPY soc-dashboard/package*.json ./
+RUN npm install --no-audit --no-fund
+COPY soc-dashboard/ .
+ENV REACT_APP_API_URL=/api
+RUN npm run build
+
+FROM caddy:2-alpine
+COPY --from=build /w/build /srv
+COPY Caddyfile /etc/caddy/Caddyfile

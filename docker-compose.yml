@@ -1,0 +1,24 @@
+services:
+  api:
+    build: .
+    env_file: .env
+    volumes:
+      - data:/data
+    restart: unless-stopped        # not published to the internet: only the web container can reach it
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+    ports:
+      - "80:80"
+      - "443:443"
+    depends_on:
+      - api
+    volumes:
+      - caddy_data:/data
+    restart: unless-stopped
+volumes:
+  data:
+  caddy_data:

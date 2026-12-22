@@ -1,0 +1,13 @@
+# DOMAIN=localhost gives a local test site. With a real domain pointing at this server,
+# Caddy gets and renews a free HTTPS certificate by itself.
+{$DOMAIN:localhost} {
+	encode gzip
+	handle_path /api/* {
+		reverse_proxy api:8000
+	}
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+}

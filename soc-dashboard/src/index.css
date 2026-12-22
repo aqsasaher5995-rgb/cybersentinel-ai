@@ -1,0 +1,4 @@
+*{box-sizing:border-box}
+body{margin:0;background:#070c14;color:#e6edf5;font-family:"Segoe UI",system-ui,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button,input,select{font:inherit}

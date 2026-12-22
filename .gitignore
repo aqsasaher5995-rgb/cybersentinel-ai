@@ -1,0 +1,13 @@
+venv/
+.venv/
+__pycache__/
+*.pyc
+*.db
+node_modules/
+build/
+.env
+temp/
+installers/
+*.agent-state.json
+live.log
+.pytest_cache/
