@@ -6,6 +6,7 @@ import { useAuth } from "../auth";
 
 export default function Dashboard() {
   const { user } = useAuth();
+  const health = useApi("/health");
   const stats = useApi("/stats", 3000);
   const events = useApi("/events", 3000);
   const incidents = useApi("/incidents", 3000);
@@ -34,7 +35,7 @@ export default function Dashboard() {
         ))}
       </div>
 
-      {user?.role === "admin" && (
+      {(user?.role === "admin" || health.data?.demo) && (
       <Panel title="Simulate an attack" aside={err && <span className="err">{err}</span>}>
         <div className="row wrap">
           {SCENARIOS.map((x) => (

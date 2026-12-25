@@ -32,6 +32,13 @@ def test_high_risk_event_sends_an_alert_with_a_link(client, sent):
     assert f"https://soc.example.com/#/events/{r['event_id']}" in body
 
 
+def test_no_line_of_the_message_starts_with_from(client, sent):
+    client.post("/ingest", json=brute(), headers=KEY)
+    body = sent[0][1]
+    assert not any(line.startswith("From ") for line in body.splitlines())
+    assert "Source IP: 185.220.101.7" in body and "Target: web-1" in body
+
+
 def test_low_risk_event_sends_nothing(client, sent):
     client.post("/ingest", json=brute(attempts=2), headers=KEY)
     assert sent == []

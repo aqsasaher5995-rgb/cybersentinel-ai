@@ -9,7 +9,7 @@ from pydantic import BaseModel, field_validator
 from app import store
 from app.ai.analysis_store import run_ai_analysis
 from app.alerts.notifier import notify_if_needed
-from app.auth.deps import get_current_user, require_admin, require_ingest
+from app.auth.deps import get_current_user, require_admin, require_ingest, require_simulator
 from app.detection.engine import RULES
 from app.pipeline.event_pipeline import process_event
 
@@ -111,7 +111,7 @@ def ingest_event(event: SecurityEvent, tasks: BackgroundTasks):
     return _ingest(event.model_dump(), tasks)
 
 
-@router.post("/simulate/{scenario}", dependencies=[Depends(require_admin)])
+@router.post("/simulate/{scenario}", dependencies=[Depends(require_simulator)])
 def simulate(scenario: str, tasks: BackgroundTasks):
     if scenario not in SCENARIOS:
         raise HTTPException(404, f"Unknown scenario. Try: {', '.join(SCENARIOS)}")

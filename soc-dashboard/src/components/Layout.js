@@ -33,6 +33,7 @@ export default function Layout() {
       </aside>
       <main className="main">
         {error && <div className="banner">{error}</div>}
+        {health?.demo && <div className="banner demo-note">Public demo with sample data. The attacks you see are simulated and nothing real is being monitored. Data resets when the server restarts.</div>}
         <Outlet />
       </main>
     </div>

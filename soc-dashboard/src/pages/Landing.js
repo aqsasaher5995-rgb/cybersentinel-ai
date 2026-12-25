@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { api, errorText, pretty } from "../api";
+import { api, errorText, pretty, useApi } from "../api";
 import { RiskRing, Tag } from "../components/ui";
 import { useAuth } from "../auth";
 
@@ -14,6 +14,7 @@ const STEPS = [
 
 export default function Landing() {
   const { user } = useAuth();
+  const health = useApi("/health");
   const nav = useNavigate();
   const [result, setResult] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -21,7 +22,7 @@ export default function Landing() {
 
   const run = async () => {
     if (!user) return nav("/login");
-    if (user.role !== "admin") return setErr("Only admins can run simulated attacks.");
+    if (user.role !== "admin" && !health.data?.demo) return setErr("Only admins can run simulated attacks.");
     setBusy(true); setErr("");
     try { setResult((await api.post("/simulate/brute-force")).data); }
     catch (e) { setErr(errorText(e)); }

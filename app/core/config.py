@@ -30,3 +30,17 @@ ALERT_EMAIL_TO = os.getenv("ALERT_EMAIL_TO", "")          # comma-separated
 ALERT_MIN_RISK = int(os.getenv("ALERT_MIN_RISK", "70"))     # only events scoring this or higher send an alert
 ALERT_COOLDOWN_SECONDS = int(os.getenv("ALERT_COOLDOWN_SECONDS", "600"))   # one alert per IP and attack type
 PUBLIC_URL = os.getenv("PUBLIC_URL", "").rstrip("/")       # e.g. https://soc.example.com, used for links in alerts
+
+# --- Accounts created automatically at startup (for hosts where you have no command line) ---------
+# If ADMIN_USERNAME and ADMIN_PASSWORD are set, that admin account is created on start when it does not exist yet.
+# An existing account is never changed. Passwords must be 10+ characters.
+ADMIN_USERNAME = os.getenv("ADMIN_USERNAME", "")
+ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "")
+
+# --- Public demo mode ---------------------------------------------------------------------------
+# DEMO_MODE=1: sample events are created on start if the database is empty, the dashboard shows a "demo" banner,
+# and read-only analysts may also use the "Simulate an attack" buttons (so visitors can try it).
+# The demo analyst login is shown on the sign-in page ON PURPOSE: never use a real password for it.
+DEMO_MODE = os.getenv("DEMO_MODE", "").strip().lower() in ("1", "true", "yes")
+DEMO_ANALYST_USERNAME = os.getenv("DEMO_ANALYST_USERNAME", "")
+DEMO_ANALYST_PASSWORD = os.getenv("DEMO_ANALYST_PASSWORD", "")

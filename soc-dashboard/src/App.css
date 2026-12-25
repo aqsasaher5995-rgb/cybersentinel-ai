@@ -79,3 +79,5 @@ input[type=checkbox]{width:20px;height:20px;padding:0}
 .who{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px;padding-top:14px;border-top:1px solid var(--line)}
 .who span{font-weight:600}.who small{color:var(--muted);text-transform:capitalize}
 .who .btn{padding:6px 12px;font-size:13px;margin-left:auto}
+
+.banner.demo-note{background:#0f2a2e;border-color:#1b5b57;color:#9fe5dc;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}

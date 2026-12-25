@@ -146,3 +146,11 @@ sudo bash agent/install.sh --url https://your-domain/api --key YOUR_INGEST_KEY
 ```
 This sets it up as a systemd service that starts at boot and restarts if it crashes. Use `--log /var/log/secure` on
 RHEL/CentOS. Check it with `systemctl status cybersentinel-agent`.
+
+## Free public demo (Render, no credit card)
+`render.yaml` sets up the API and the dashboard in one go: Render dashboard, **New > Blueprint**, pick this repository,
+enter an admin username and password. It runs in `DEMO_MODE`: sample events are created on every start, visitors sign in
+with the read-only demo login shown on the sign-in page, and they can run simulated attacks. Free services sleep after
+15 idle minutes (about a minute to wake) and lose their data on restart, so the sample data is rebuilt each time.
+This is a demo, not production hosting: for real monitoring use the Docker setup above on a server you control.
+If Render adds a suffix to the names in `render.yaml` (a name was taken), change the two URLs in the settings of both services.

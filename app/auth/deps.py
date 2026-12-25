@@ -27,6 +27,13 @@ def require_admin(user: dict = Depends(get_current_user)) -> dict:
     return user
 
 
+def require_simulator(user: dict = Depends(get_current_user)) -> dict:
+    """Admins may always run simulated attacks. In public demo mode, analysts may too."""
+    if user["role"] == "admin" or (config.DEMO_MODE and user["role"] == "analyst"):
+        return user
+    raise HTTPException(403, "Admin access required")
+
+
 def require_ingest(x_ingest_key: str = Header(default=""),
                    creds: HTTPAuthorizationCredentials = Depends(bearer)) -> dict:
     """Events may come from the log agent (secret key) or from a logged-in admin."""
