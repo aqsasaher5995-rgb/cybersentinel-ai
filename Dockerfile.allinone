@@ -1,0 +1,28 @@
+# The whole site in ONE container: builds the dashboard, then serves it together with the API.
+# Use it for single-service hosting (e.g. one Render "Web Service" with Dockerfile path ./Dockerfile.allinone).
+FROM node:20-alpine AS web
+WORKDIR /w
+COPY soc-dashboard/package*.json ./
+RUN npm install --no-audit --no-fund
+COPY soc-dashboard/ .
+RUN npm run build
+
+FROM python:3.12-slim
+RUN useradd -m -u 1000 user
+WORKDIR /home/user/app
+COPY --chown=user requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY --chown=user app ./app
+COPY --chown=user --from=web /w/build ./static
+RUN mkdir -p /home/user/data && chown user /home/user/data
+USER user
+# Public demo settings. ADMIN_USERNAME and ADMIN_PASSWORD are not here: set them as environment variables on the host.
+ENV AI_MODE=demo \
+    DEMO_MODE=1 \
+    DEMO_ANALYST_USERNAME=demo \
+    DEMO_ANALYST_PASSWORD=demo-viewer-2026 \
+    STATIC_DIR=/home/user/app/static \
+    DB_PATH=/home/user/data/cybersentinel.db
+EXPOSE 10000
+# Most hosts pass the port to use in $PORT.
+CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-10000}"]

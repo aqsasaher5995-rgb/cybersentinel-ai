@@ -98,3 +98,24 @@ def test_demo_analyst_still_cannot_do_admin_things(client, analyst, monkeypatch)
     r = client.post("/ingest", headers=analyst, json={"event_type": "LOGIN_FAILED", "source_ip": "1.2.3.4",
                                                       "target_system": "x", "metadata": {"attempts": 9}})
     assert r.status_code == 403
+
+
+def test_one_container_mode_serves_the_website_and_keeps_the_api(tmp_path):
+    from app.main import create_app
+    (tmp_path / "index.html").write_text("<html>CyberSentinel site</html>")
+    (tmp_path / "static").mkdir()
+    (tmp_path / "static" / "app.js").write_text("console.log(1)")
+    c = TestClient(create_app(str(tmp_path)))
+    assert "CyberSentinel site" in c.get("/").text
+    assert c.get("/static/app.js").status_code == 200
+    assert c.get("/health").json()["status"] == "ok"            # the API still answers
+    assert c.get("/events").status_code == 401                  # and is still protected
+    assert c.get("/no-such-page").status_code == 404
+
+
+def test_without_a_website_folder_root_is_the_api_status():
+    from app.main import create_app
+    c = TestClient(create_app(""))
+    assert c.get("/").json()["status"] == "CyberSentinel AI running"
+    c = TestClient(create_app("/no/such/folder"))
+    assert c.get("/").json()["status"] == "CyberSentinel AI running"

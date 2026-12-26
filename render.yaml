@@ -1,41 +1,21 @@
-# One-click setup for a FREE public demo on Render (no credit card needed).
-# Render dashboard: New > Blueprint > pick this repository. It asks for ADMIN_USERNAME and ADMIN_PASSWORD.
+# Free public demo on Render as ONE service (API + website together).
+# Easiest: Render dashboard > New > Web Service > pick this repo > Language: Docker > Dockerfile Path: ./Dockerfile.allinone
+# > Instance type: Free > add ADMIN_USERNAME and ADMIN_PASSWORD under Environment Variables.
+# (This file lets you do the same with New > Blueprint, but Blueprints may ask for a payment card to verify identity.)
 # Free services sleep after 15 idle minutes and forget their data on restart, so the demo data is rebuilt on every start.
 services:
   - type: web
-    name: aqsa-cybersentinel-api
+    name: aqsa-cybersentinel
     runtime: docker
+    dockerfilePath: ./Dockerfile.allinone
     plan: free
     healthCheckPath: /health
     envVars:
-      - key: DEMO_MODE
-        value: "1"
-      - key: AI_MODE
-        value: demo
       - key: ADMIN_USERNAME
-        sync: false              # you choose it when Render asks
+        sync: false              # you choose it
       - key: ADMIN_PASSWORD
-        sync: false              # you choose it when Render asks (10+ characters)
-      - key: DEMO_ANALYST_USERNAME
-        value: demo
-      - key: DEMO_ANALYST_PASSWORD
-        value: demo-viewer-2026  # public on purpose: it is the read-only visitor login
+        sync: false              # you choose it (10+ characters)
       - key: JWT_SECRET
         generateValue: true
       - key: INGEST_KEY
         generateValue: true
-      - key: CORS_ORIGINS
-        value: https://aqsa-cybersentinel.onrender.com
-      - key: PUBLIC_URL
-        value: https://aqsa-cybersentinel.onrender.com
-
-  - type: web
-    name: aqsa-cybersentinel
-    runtime: static
-    buildCommand: cd soc-dashboard && npm install --no-audit --no-fund && npm run build
-    staticPublishPath: soc-dashboard/build
-    envVars:
-      - key: REACT_APP_API_URL
-        value: https://aqsa-cybersentinel-api.onrender.com
-      - key: NODE_VERSION
-        value: "20"

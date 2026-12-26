@@ -44,3 +44,7 @@ ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "")
 DEMO_MODE = os.getenv("DEMO_MODE", "").strip().lower() in ("1", "true", "yes")
 DEMO_ANALYST_USERNAME = os.getenv("DEMO_ANALYST_USERNAME", "")
 DEMO_ANALYST_PASSWORD = os.getenv("DEMO_ANALYST_PASSWORD", "")
+
+# One-container hosting (e.g. Hugging Face Spaces): folder with the built dashboard. When set, the server also serves
+# the website at "/" and everything else (the API) keeps working on the same address.
+STATIC_DIR = os.getenv("STATIC_DIR", "")

@@ -147,10 +147,17 @@ sudo bash agent/install.sh --url https://your-domain/api --key YOUR_INGEST_KEY
 This sets it up as a systemd service that starts at boot and restarts if it crashes. Use `--log /var/log/secure` on
 RHEL/CentOS. Check it with `systemctl status cybersentinel-agent`.
 
-## Free public demo (Render, no credit card)
-`render.yaml` sets up the API and the dashboard in one go: Render dashboard, **New > Blueprint**, pick this repository,
-enter an admin username and password. It runs in `DEMO_MODE`: sample events are created on every start, visitors sign in
-with the read-only demo login shown on the sign-in page, and they can run simulated attacks. Free services sleep after
-15 idle minutes (about a minute to wake) and lose their data on restart, so the sample data is rebuilt each time.
-This is a demo, not production hosting: for real monitoring use the Docker setup above on a server you control.
-If Render adds a suffix to the names in `render.yaml` (a name was taken), change the two URLs in the settings of both services.
+## Free public demo on Render (one service)
+Render dashboard, **New > Web Service**, pick this repository, Language **Docker**, Dockerfile Path `./Dockerfile.allinone`,
+Instance type **Free**, then add `ADMIN_USERNAME` and `ADMIN_PASSWORD` as environment variables. The container serves the
+dashboard and the API on one address, in `DEMO_MODE`: sample events are created on every start, visitors sign in with the
+read-only demo login shown on the sign-in page, and they can run simulated attacks. Free services sleep after 15 idle minutes
+(about a minute to wake) and lose their data on restart. This is a demo, not production hosting. Creating it through
+**New > Blueprint** (`render.yaml`) may ask for a payment card to verify your identity; the Web Service route may not.
+
+## Hugging Face Spaces (Docker Spaces now need a paid plan)
+`deploy/huggingface/` has the `Dockerfile` and `README.md` for a Docker Space. A Space needs these files at its root:
+`Dockerfile`, `README.md` (the one in that folder), `requirements.txt`, `app/`, and `static/` (the built dashboard:
+run `npm run build` in `soc-dashboard` and copy the `build` folder's contents into `static/`). Add `ADMIN_USERNAME` and
+`ADMIN_PASSWORD` as Secrets in the Space settings. Free Spaces sleep after 48 idle hours and lose their data on restart;
+the sample data is rebuilt at every start. Set `STATIC_DIR` to make any deployment serve the dashboard from the API.
