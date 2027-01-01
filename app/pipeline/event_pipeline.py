@@ -17,11 +17,11 @@ def process_event(event: dict):
     event["event_type"] = str(event["event_type"]).upper()
 
     detections = detect_event(event)
-    alerts = create_alert(event, detections)
     enrichment = enrich_ip(event["source_ip"])
 
     corr_engine.add_event(event)
     correlation = corr_engine.detect_patterns(event)
+    alerts = create_alert(event, detections, correlation)
 
     risk_score = calculate_risk(event, detections, correlation, enrichment)
     incident = create_incident(event, detections, correlation, risk_score)

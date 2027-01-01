@@ -5,6 +5,7 @@ import requests
 
 from app.core.config import AI_MODE, OLLAMA_MODEL, OLLAMA_URL
 from app.core.severity import severity_for
+from app.intelligence.correlation_engine import describe, is_brute_force
 
 logger = logging.getLogger(__name__)
 TIMEOUT = 600
@@ -145,9 +146,17 @@ def demo_report(record: dict) -> str:
     top = dets[0]["type"] if dets else corr["type"]
     name, steps, fixes = (PLAYBOOK.get(top) or CORR_PLAYBOOK.get(top)
                           or ("Suspicious activity", ["Review related logs"] * 3, ["Escalate"] * 3))
+    spread = is_brute_force(corr)
+    attempts = f", {corr['attempts']} failed attempts" if spread else ""
     corr_text = (f"Correlation found a {corr['type'].replace('_', ' ').lower()} "
-                 f"({corr.get('count')} events, confidence {corr.get('confidence', 0):.0%})."
+                 f"({corr.get('count')} events{attempts}, confidence {corr.get('confidence', 0):.0%})."
                  if corr else "No correlation pattern was found beyond this event.")
+    if dets:
+        technical = f"Rule {top} matched."
+    elif spread:
+        technical = "No single event reached the brute-force threshold; the correlation engine added the failed attempts from this source together."
+    else:
+        technical = "No single rule matched; the correlation engine linked related events."
     if intel.get("source") == "abuseipdb":
         rep = (f"AbuseIPDB rates this IP {intel.get('abuse_score')}/100 with {intel.get('total_reports')} abuse reports"
                + (", which raised the score." if intel["reputation"] == "suspicious" else ", so it did not raise the score."))
@@ -159,7 +168,7 @@ def demo_report(record: dict) -> str:
         f"1. THREAT SUMMARY\n{dets[0]['reason'] if dets else _corr_summary(corr)} "
         f"from {ev['source_ip']} against {ev.get('target_system', 'an unknown system')}.\n\n"
         f"2. ATTACK TYPE\n{name}.\n\n3. SEVERITY\n{sev}\n\n"
-        f"4. TECHNICAL ANALYSIS\n{f'Rule {top} matched.' if dets else 'No single rule matched; the correlation engine linked related events.'} {corr_text}\n\n"
+        f"4. TECHNICAL ANALYSIS\n{technical} {corr_text}\n\n"
         f"5. RISK ANALYSIS\nRisk score {score}/100, built from the event type, the detection severity "
         f"and correlation. {rep}\n\n"
         "6. INVESTIGATION STEPS\n" + "\n".join(f"- {s}" for s in steps) + "\n\n"
@@ -168,6 +177,9 @@ def demo_report(record: dict) -> str:
             "The activity is confirmed by the detection rule. Whether it led to compromise "
             "is not established by the supplied data, so treat it as an active incident until reviewed."
             if dets else
+            "The failed logins from this source add up to the brute-force threshold even though no single event did. "
+            "Treat it as a likely brute-force attempt until reviewed. Whether any login succeeded is not established by the supplied data."
+            if spread else
             "Flagged by correlation only. No individual event broke a rule, so this may be benign. "
             "Review the sequence before escalating."
         )
@@ -175,8 +187,7 @@ def demo_report(record: dict) -> str:
 
 
 def _corr_summary(corr: dict) -> str:
-    stages = ", ".join(corr.get("stages", [])) if corr.get("stages") else corr["type"].replace("_", " ").lower()
-    return f"{corr.get('count')} related events ({stages}) within 5 minutes"
+    return describe(corr)
 
 
 def analyze_event(record: dict) -> str:

@@ -74,6 +74,16 @@ pip install -r requirements-dev.txt
 python -m pytest tests -q          # about 100 tests, no network or keys needed
 ```
 
+## How scoring treats slow attacks
+Failed logins are counted by **attempts**, not by events. Eight failed logins score the same (risk 65, HIGH, phone alert) whether they arrive in one
+event or spread over several within 5 minutes. The bar is the same number everywhere (`BRUTE_FORCE_ATTEMPTS` in `app/detection/engine.py`).
+Fewer than that spread over events (for example three mistyped passwords) stays MEDIUM and sends no alert.
+
+## Incident status
+A new incident is OPEN. An admin can mark it ACKNOWLEDGED (someone is on it) or CLOSED. New events from the same source keep joining an OPEN or
+ACKNOWLEDGED incident for 15 minutes; once it is CLOSED, the next attack from that source opens a fresh incident. The dashboard's "Open incidents"
+counts everything that is not closed.
+
 ## Login and roles
 Nobody can use the dashboard or the API without an account. Accounts are created by an admin (there is no public signup).
 
@@ -87,6 +97,7 @@ Nobody can use the dashboard or the API without an account. Accounts are created
 |---|---|---|
 | View dashboard, events, incidents, reports | yes | yes |
 | Run simulated attacks, send test events, reset data | yes | no |
+| Acknowledge, close or reopen incidents | yes | no |
 | Manage users | yes | no |
 
 The log agent does not log in as a person. It sends a shared secret instead. Set the same value on both sides:
@@ -119,7 +130,7 @@ Optional settings: `JWT_SECRET` (signing secret; if unset one is generated once 
 Add an entry to `RULES` and a check in `detect_event` in `app/detection/engine.py`.
 
 ## API
-`POST /ingest`, `POST /simulate/{scenario}`, `GET /events`, `GET /events/{id}`, `GET /incidents`,
+`POST /ingest`, `POST /simulate/{scenario}`, `GET /events`, `GET /events/{id}`, `GET /incidents`, `PATCH /incidents/{id}` (admin, status OPEN / ACKNOWLEDGED / CLOSED),
 `GET /rules`, `GET /reports`, `GET /ai-analysis/{id}`, `GET /stats`, `DELETE /reset`, and `POST /auth/login`, `GET /auth/me`, `/auth/users` (admin)
 
 ## Alerts (Telegram and email)

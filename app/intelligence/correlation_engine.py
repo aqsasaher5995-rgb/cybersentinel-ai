@@ -2,7 +2,23 @@ import threading
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 
+from app.detection.engine import BRUTE_FORCE_ATTEMPTS
+
 WINDOW = timedelta(minutes=5)
+
+
+def is_brute_force(correlation) -> bool:
+    """True when failed logins spread over several events add up to a brute force (same bar as the single-event rule)."""
+    return bool(correlation) and correlation.get("type") == "BRUTE_FORCE_CLUSTER" \
+        and correlation.get("attempts", 0) >= BRUTE_FORCE_ATTEMPTS
+
+
+def describe(correlation: dict) -> str:
+    """A plain-English line for a correlation result (used in alerts and reports)."""
+    if correlation.get("type") == "BRUTE_FORCE_CLUSTER":
+        return f"{correlation.get('attempts')} failed login attempts across {correlation.get('count')} events within 5 minutes"
+    stages = ", ".join(correlation.get("stages", [])) if correlation.get("stages") else correlation["type"].replace("_", " ").lower()
+    return f"{correlation.get('count')} related events ({stages}) within 5 minutes"
 
 
 def _attempts(event) -> int:
@@ -51,7 +67,7 @@ class CorrelationEngine:
 
         failures = [e for e in recent if e["event_type"] == "LOGIN_FAILED"]
         total = sum(e["attempts"] for e in failures)
-        if len(failures) >= 3 or (len(failures) >= 2 and total >= 5):
+        if len(failures) >= 3 or (len(failures) >= 2 and total >= BRUTE_FORCE_ATTEMPTS):
             confidence = max(0.5 + 0.1 * len(failures), 0.5 + 0.02 * total)
             return {"type": "BRUTE_FORCE_CLUSTER", "severity": "HIGH",
                     "confidence": round(min(confidence, 0.99), 2),

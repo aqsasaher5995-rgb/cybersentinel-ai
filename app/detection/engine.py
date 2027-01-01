@@ -1,8 +1,10 @@
 """Rule-based detections. Each rule returns a dict or None."""
 
+BRUTE_FORCE_ATTEMPTS = 5      # failed logins that make a brute force (also used when attempts are spread over events)
+
 RULES = [
     {"id": "BRUTE_FORCE", "title": "Brute force login", "severity": "HIGH",
-     "logic": "LOGIN_FAILED with 5 or more attempts"},
+     "logic": f"LOGIN_FAILED with {BRUTE_FORCE_ATTEMPTS} or more attempts"},
     {"id": "PORT_SCAN", "title": "Port scan", "severity": "MEDIUM",
      "logic": "PORT_SCAN touching 20 or more ports"},
     {"id": "PRIVILEGE_ESCALATION", "title": "Privilege escalation", "severity": "CRITICAL",
@@ -28,7 +30,7 @@ def detect_event(event: dict) -> list:
     meta = event.get("metadata") or {}
     hits = []
 
-    if kind == "LOGIN_FAILED" and _num(meta, "attempts") >= 5:
+    if kind == "LOGIN_FAILED" and _num(meta, "attempts") >= BRUTE_FORCE_ATTEMPTS:
         hits.append({"type": "BRUTE_FORCE", "severity": "HIGH",
                      "reason": f"{meta.get('attempts')} failed login attempts in a short window"})
     if kind == "PORT_SCAN" and _num(meta, "ports_scanned") >= 20:

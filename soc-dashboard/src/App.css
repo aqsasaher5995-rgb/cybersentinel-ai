@@ -89,3 +89,12 @@ input[type=checkbox]{width:20px;height:20px;padding:0}
 .logout{width:100%;padding:10px 14px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--text);cursor:pointer;font:inherit}
 .logout:hover{background:#111d2c;border-color:var(--teal-d);color:var(--teal)}
 .logout:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+
+/* incident status tabs and dropdown */
+.tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.tab{padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer;font:inherit}
+.tab:hover{color:var(--text);border-color:var(--teal-d)}
+.tab.on{background:#0f2a2e;color:var(--teal);border-color:var(--teal-d)}
+.tab:focus-visible,.status-select:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.status-select{padding:5px 8px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--text);font:inherit}
+.closed-row td{opacity:.6}

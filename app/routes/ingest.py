@@ -10,6 +10,7 @@ from app import store
 from app.ai.analysis_store import run_ai_analysis
 from app.alerts.notifier import notify_if_needed
 from app.core.severity import HIGH_MIN
+from app.incidents import incident_service
 from app.auth.deps import get_current_user, require_admin, require_ingest, require_simulator
 from app.detection.engine import RULES
 from app.pipeline.event_pipeline import process_event
@@ -140,6 +141,18 @@ def get_event(event_id: str):
     return rec
 
 
+class IncidentUpdate(BaseModel):
+    status: Literal["OPEN", "ACKNOWLEDGED", "CLOSED"]
+
+
+@router.patch("/incidents/{incident_id}")
+def update_incident(incident_id: str, body: IncidentUpdate, admin: dict = Depends(require_admin)):
+    inc = incident_service.set_status(incident_id, body.status, admin["username"])
+    if inc is None:
+        raise HTTPException(404, "No such incident")
+    return inc
+
+
 @router.get("/incidents", dependencies=[Depends(get_current_user)])
 def list_incidents():
     return store.all("incident")
@@ -169,20 +182,14 @@ def list_reports():
 
 @router.get("/stats", dependencies=[Depends(get_current_user)])
 def stats():
-    events = store.all("event")
-    incidents = store.all("incident")
-    by_type, by_sev = {}, {}
-    for e in events:
-        by_type[e["event"]["event_type"]] = by_type.get(e["event"]["event_type"], 0) + 1
-    for i in incidents:
-        by_sev[i["severity"]] = by_sev.get(i["severity"], 0) + 1
+    """Exact totals, counted by the database. The lists the pages show are capped at 500 rows, these numbers are not."""
     return {
-        "events": len(events),
-        "high_risk": sum(1 for e in events if e["risk_score"] >= HIGH_MIN),
-        "open_incidents": sum(1 for i in incidents if i["status"] == "OPEN"),
-        "reports_ready": sum(1 for e in events if e["ai_status"] == "completed"),
-        "by_type": by_type,
-        "by_severity": by_sev,
+        "events": store.count("event"),
+        "high_risk": store.count("event", "$.risk_score", ">=", HIGH_MIN),
+        "open_incidents": store.count("incident", "$.status", "!=", "CLOSED"),
+        "reports_ready": store.count("event", "$.ai_status", "=", "completed"),
+        "by_type": store.group_count("event", "$.event.event_type"),
+        "by_severity": store.group_count("incident", "$.severity"),
     }
 
 

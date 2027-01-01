@@ -41,7 +41,7 @@ export default function EventDetail() {
         </Panel>
         <div>
           <Panel title="Detections">
-            {r.detections.length === 0 ? <Empty title="No rule matched" hint="This event looks normal against the current rules." /> : (
+            {r.detections.length === 0 ? <Empty title="No single rule matched" hint={r.correlation ? "But it is part of a pattern, see Correlation. Related events from this source add up." : "This event looks normal against the current rules."} /> : (
               <ul className="list">{r.detections.map((d) => <li key={d.type}><strong>{pretty(d.type)}</strong><Tag level={d.severity}>{d.severity}</Tag><p>{d.reason}</p></li>)}</ul>
             )}
           </Panel>

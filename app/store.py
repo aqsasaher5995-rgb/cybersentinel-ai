@@ -28,6 +28,35 @@ def get(kind: str, rid: str):
     return json.loads(row[0]) if row else None
 
 
+# The stats below use SQLite's built-in JSON functions (SQLite 3.38 or newer, which every current Python ships with).
+try:
+    _db.execute("SELECT json_extract('{\"a\": 1}', '$.a')").fetchone()
+except sqlite3.Error as exc:                                  # pragma: no cover - only on very old SQLite builds
+    raise RuntimeError("This SQLite build has no JSON support. Use Python 3.10+ or SQLite 3.38+.") from exc
+
+_OPS = {"=": "=", "!=": "!=", ">=": ">=", "<=": "<=", ">": ">", "<": "<"}
+
+
+def count(kind: str, path: str = None, op: str = "=", value=None) -> int:
+    """How many records of a kind exist, optionally only those whose JSON field at `path` matches (e.g. '$.risk_score' >= 65).
+    Counted inside the database, so it is exact however many rows there are."""
+    sql, params = "SELECT COUNT(*) FROM records WHERE kind=?", [kind]
+    if path is not None:
+        sql += f" AND json_extract(body, ?) {_OPS[op]} ?"
+        params += [path, value]
+    with _lock:
+        return _db.execute(sql, params).fetchone()[0]
+
+
+def group_count(kind: str, path: str) -> dict:
+    """{value: how many records have it} for a JSON field, e.g. events per event_type."""
+    with _lock:
+        rows = _db.execute(
+            "SELECT json_extract(body, ?), COUNT(*) FROM records WHERE kind=? GROUP BY 1", (path, kind)
+        ).fetchall()
+    return {k: n for k, n in rows if k is not None}
+
+
 def all(kind: str, limit: int = 500):
     with _lock:
         rows = _db.execute(
