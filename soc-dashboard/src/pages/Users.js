@@ -43,7 +43,7 @@ export default function Users() {
       <Panel title="Accounts" aside={<span className="muted">{users.data?.length ?? 0} total</span>}>
         {users.error && <div className="banner">{users.error}</div>}
         {users.data?.length === 0 ? <Empty title="No users" hint="Create one above." /> : (
-          <table className="table"><thead><tr><th>Username</th><th>Role</th><th>Created</th><th /></tr></thead><tbody>
+          <div className="scroll"><table className="table"><thead><tr><th>Username</th><th>Role</th><th>Created</th><th /></tr></thead><tbody>
             {(users.data || []).map((u) => (
               <tr key={u.username}>
                 <td>{u.username}{u.username === me.username && <span className="muted"> (you)</span>}</td>
@@ -52,7 +52,7 @@ export default function Users() {
                 <td>{u.username !== me.username && <button className="btn ghost" onClick={() => remove(u.username)}>Delete</button>}</td>
               </tr>
             ))}
-          </tbody></table>
+          </tbody></table></div>
         )}
       </Panel>
     </>

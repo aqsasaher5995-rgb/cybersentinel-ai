@@ -9,8 +9,6 @@
 .side nav a{padding:11px 14px;border-radius:8px;color:var(--muted)}
 .side nav a:hover{color:var(--text);background:#111d2c}
 .side nav a.on{background:#12283a;color:var(--text);box-shadow:inset 3px 0 var(--teal)}
-.status{margin-top:auto;font-size:13px;color:var(--muted);display:flex;align-items:center;gap:8px}
-.status i{width:8px;height:8px;border-radius:50%;background:var(--low)}.status.down i{background:var(--critical)}
 .main{padding:32px 40px;max-width:1280px;width:100%}
 .page-title{margin:8px 0 4px;font-size:30px}.lead{color:var(--muted);margin:0 0 24px}
 .banner{background:#2a1520;border:1px solid #5b2437;color:#ffb3c1;padding:12px 16px;border-radius:8px;margin-bottom:16px}
@@ -66,7 +64,7 @@ input[type=checkbox]{width:20px;height:20px;padding:0}
 .pipeline li{border-top:2px solid var(--teal-d);padding-top:14px}.pipeline li span{color:var(--teal);font-weight:700}
 .pipeline li strong{display:block;margin:4px 0}.pipeline li p{margin:0;color:var(--muted);font-size:14px;line-height:1.5}
 .split{display:grid;grid-template-columns:1fr 1fr;gap:40px}.split p{color:var(--muted);line-height:1.6}
-@media(max-width:900px){.shell{grid-template-columns:1fr}.side{position:static;height:auto}.side nav{flex-direction:row;flex-wrap:wrap}
+@media(max-width:900px){.shell{grid-template-columns:minmax(0,1fr)}.side{position:static;height:auto}.side nav{flex-direction:row;flex-wrap:wrap}
 .cards,.two,.two.wide-left,.hero,.split,.report,.form{grid-template-columns:1fr}.pipeline ol{grid-template-columns:1fr 1fr}
 .main{padding:20px}.hero h1{font-size:36px}}
 @media(prefers-reduced-motion:no-preference){.btn{transition:background .15s}}
@@ -76,8 +74,18 @@ input[type=checkbox]{width:20px;height:20px;padding:0}
 .login .panel{width:min(420px,100%);display:grid;gap:14px;margin:0}
 .login label{display:grid;gap:6px;color:var(--muted);font-size:14px}
 .login .brand{display:flex;gap:10px;align-items:center;color:var(--text);text-decoration:none}
-.who{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px;padding-top:14px;border-top:1px solid var(--line)}
-.who span{font-weight:600}.who small{color:var(--muted);text-transform:capitalize}
-.who .btn{padding:6px 12px;font-size:13px;margin-left:auto}
 
 .banner.demo-note{background:#0f2a2e;border-color:#1b5b57;color:#9fe5dc;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+
+.main{min-width:0}
+
+/* user card at the bottom of the sidebar */
+.who{margin-top:auto;display:grid;gap:12px;padding-top:16px;border-top:1px solid var(--line)}
+.who-row{display:flex;align-items:center;gap:12px;min-width:0}
+.avatar{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#0f2a2e;color:var(--teal);border:1px solid var(--teal-d);font-weight:700}
+.who-text{min-width:0;display:flex;flex-direction:column}
+.who-text strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who-text small{color:var(--muted);font-size:12px}
+.logout{width:100%;padding:10px 14px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--text);cursor:pointer;font:inherit}
+.logout:hover{background:#111d2c;border-color:var(--teal-d);color:var(--teal)}
+.logout:focus-visible{outline:2px solid var(--teal);outline-offset:2px}

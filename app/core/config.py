@@ -1,4 +1,5 @@
 import os
+from app.core.severity import HIGH_MIN
 
 AI_MODE = os.getenv("AI_MODE", "demo")          # "demo" (built-in reports) or "ollama" (local LLM)
 OLLAMA_URL = os.getenv("OLLAMA_URL", "http://127.0.0.1:11434/api/generate")
@@ -27,7 +28,7 @@ SMTP_USER = os.getenv("SMTP_USER", "")
 SMTP_PASSWORD = os.getenv("SMTP_PASSWORD", "")
 ALERT_EMAIL_FROM = os.getenv("ALERT_EMAIL_FROM", "") or SMTP_USER
 ALERT_EMAIL_TO = os.getenv("ALERT_EMAIL_TO", "")          # comma-separated
-ALERT_MIN_RISK = int(os.getenv("ALERT_MIN_RISK", "70"))     # only events scoring this or higher send an alert
+ALERT_MIN_RISK = int(os.getenv("ALERT_MIN_RISK", str(HIGH_MIN)))     # only events scoring this or higher send an alert
 ALERT_COOLDOWN_SECONDS = int(os.getenv("ALERT_COOLDOWN_SECONDS", "600"))   # one alert per IP and attack type
 PUBLIC_URL = os.getenv("PUBLIC_URL", "").rstrip("/")       # e.g. https://soc.example.com, used for links in alerts
 

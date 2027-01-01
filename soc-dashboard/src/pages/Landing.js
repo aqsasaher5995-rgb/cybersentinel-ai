@@ -46,7 +46,7 @@ export default function Landing() {
           </div>
         </div>
         <div className="demo">
-          {!result && !err && <div className="empty"><strong>Live demo</strong><p>Press “Run a brute-force attack” to send a real event through the pipeline.</p></div>}
+          {!result && !err && <div className="empty"><strong>Live demo</strong><p>{user ? "Press “Run a brute-force attack” to send a real event through the pipeline." : "Sign in (the demo login works) to send a simulated attack through the pipeline and read the AI report."}</p></div>}
           {err && <div className="banner">{err}</div>}
           {result && (
             <>
@@ -69,7 +69,7 @@ export default function Landing() {
 
       <section className="split">
         <div><h2>Run the AI on your own machine</h2><p>The AI analyst can use a local model through Ollama, so event data does not need to go to a cloud service. A built-in template analyst keeps things working where no model is installed.</p></div>
-        <div><h2>Built for learning and portfolios</h2><p>FastAPI backend, React frontend, SQLite storage. Each stage is a small module, so adding a new detection rule takes a few lines.</p></div>
+        <div><h2>Small enough to understand, easy to extend</h2><p>FastAPI backend, React frontend, SQLite storage, 130 automated tests. Each stage is a small module, so adding a new detection rule takes a few lines.</p></div>
       </section>
     </div>
   );

@@ -4,6 +4,7 @@ import logging
 import requests
 
 from app.core.config import AI_MODE, OLLAMA_MODEL, OLLAMA_URL
+from app.core.severity import severity_for
 
 logger = logging.getLogger(__name__)
 TIMEOUT = 600
@@ -130,7 +131,7 @@ CORR_PLAYBOOK = {
 def demo_report(record: dict) -> str:
     ev, dets, corr = record["event"], record["detections"], record["correlation"]
     score, intel = record["risk_score"], record["enrichment"]
-    sev = "Critical" if score >= 90 else "High" if score >= 70 else "Medium" if score >= 40 else "Low"
+    sev = severity_for(score).title()
 
     if not dets and not corr:
         return (f"1. THREAT SUMMARY\nA {ev['event_type']} event from {ev['source_ip']} was received. "

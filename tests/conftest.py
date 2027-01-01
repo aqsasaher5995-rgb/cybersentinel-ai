@@ -6,6 +6,7 @@ os.environ["DB_PATH"] = os.path.join(tempfile.mkdtemp(), "test.db")
 os.environ["JWT_SECRET"] = "test-secret-not-for-real-use"
 os.environ["INGEST_KEY"] = "agent-key-123"
 os.environ.pop("ABUSEIPDB_KEY", None)
+os.environ.pop("ALERT_MIN_RISK", None)      # tests rely on the built-in default
 
 import pytest
 from fastapi.testclient import TestClient

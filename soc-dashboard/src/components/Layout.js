@@ -24,11 +24,14 @@ export default function Layout() {
           ))}
         </nav>
         <div className="who">
-          <span>{user?.username}</span><small>{user?.role}</small>
-          <button className="btn ghost" onClick={logout}>Log out</button>
-        </div>
-        <div className={`status ${error ? "down" : "up"}`}>
-          <i />{error ? "Engine offline" : `Engine online · ${health?.ai_mode === "ollama" ? "local LLM" : "demo AI"}`}
+          <div className="who-row">
+            <span className="avatar" aria-hidden="true">{(user?.username || "?").slice(0, 1).toUpperCase()}</span>
+            <div className="who-text">
+              <strong>{user?.username}</strong>
+              <small>{user?.role === "admin" ? "Administrator" : "Analyst · view only"}</small>
+            </div>
+          </div>
+          <button className="logout" onClick={logout}>Log out</button>
         </div>
       </aside>
       <main className="main">

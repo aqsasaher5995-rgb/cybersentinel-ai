@@ -2,12 +2,13 @@ import uuid
 from datetime import datetime, timedelta, timezone
 
 from app import store
+from app.core.severity import severity_for
 
 DEDUP_WINDOW = timedelta(minutes=15)
 
 
 def _severity(score: int) -> str:
-    return "CRITICAL" if score >= 85 else "HIGH" if score >= 65 else "MEDIUM" if score >= 40 else "LOW"
+    return severity_for(score)
 
 
 def create_incident(event, detections, correlation, risk_score):

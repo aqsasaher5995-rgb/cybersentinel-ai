@@ -33,6 +33,22 @@ def test_ignores_other_lines_and_garbage():
         assert parse_line(line, NOW) is None
 
 
+ISO_FAIL = "2026-12-22T11:55:46.123456+05:00 DESKTOP sshd[1]: Failed password for invalid user fake from 127.0.0.1 port 40222 ssh2"
+
+
+def test_parses_iso_timestamps_used_by_newer_ubuntu():
+    r = parse_line(ISO_FAIL, NOW)
+    assert (r["kind"], r["user"], r["ip"], r["host"]) == ("FAILED", "fake", "127.0.0.1", "DESKTOP")
+    assert r["time"] == datetime(2026, 12, 22, 11, 55, 46)
+    for stamp in ("2026-12-22T11:55:46Z", "2026-12-22T11:55:46+0500", "2026-12-22T11:55:46.5-03:30", "2026-12-22T11:55:46"):
+        line = f"{stamp} h sshd[1]: Accepted publickey for bob from 1.2.3.4 port 22 ssh2"
+        assert parse_line(line, NOW)["kind"] == "ACCEPTED", stamp
+
+
+def test_bad_iso_date_is_ignored_not_a_crash():
+    assert parse_line("2026-13-45T99:99:99+00:00 h sshd[1]: Failed password for root from 1.2.3.4 port 1 ssh2", NOW) is None
+
+
 def test_year_rollover():
     assert parse_line(FAIL, datetime(2027, 1, 2))["time"].year == 2026      # a December line read in January
 

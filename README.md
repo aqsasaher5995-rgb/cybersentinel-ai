@@ -123,7 +123,7 @@ Add an entry to `RULES` and a check in `detect_event` in `app/detection/engine.p
 `GET /rules`, `GET /reports`, `GET /ai-analysis/{id}`, `GET /stats`, `DELETE /reset`, and `POST /auth/login`, `GET /auth/me`, `/auth/users` (admin)
 
 ## Alerts (Telegram and email)
-When an event scores `ALERT_MIN_RISK` (default 70) or higher, you get a message with the attack, the source IP, why it was
+When an event scores `ALERT_MIN_RISK` (default 65, the start of HIGH) or higher, you get a message with the attack, the source IP, why it was
 flagged, and a link to the AI report. One alert per IP and attack type every 10 minutes, so a 500-attempt brute force is one
 message, not 500. Set Telegram (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`), email (`SMTP_*`, `ALERT_EMAIL_TO`), or both in `.env`.
 Admins can check the setup with `POST /alerts/test`; `GET /alerts/channels` and `/alerts/history` show what is configured and sent.

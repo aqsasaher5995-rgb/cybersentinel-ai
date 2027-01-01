@@ -14,6 +14,7 @@ from email.message import EmailMessage
 import requests
 
 from app import store
+from app.core.severity import severity_for
 from app.core import config
 
 log = logging.getLogger(__name__)
@@ -40,7 +41,7 @@ def _attack_name(record) -> str:
 def build_message(record) -> tuple:
     """Returns (subject, body) in plain language."""
     ev, score = record["event"], record["risk_score"]
-    level = "CRITICAL" if score >= 85 else "HIGH" if score >= 65 else "MEDIUM"
+    level = severity_for(score)
     name = _attack_name(record).replace("_", " ").title()
     reasons = [d["reason"] for d in record["detections"]]
     if record["correlation"]:

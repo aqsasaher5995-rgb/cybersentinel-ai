@@ -73,4 +73,5 @@ export const SCENARIOS = [
 
 export const fmtTime = (v) => (v ? new Date(v).toLocaleString() : "");
 export const pretty = (s) => String(s || "").replace(/_/g, " ").toLowerCase().replace(/^./, (c) => c.toUpperCase());
+// These numbers must match app/core/severity.py (a backend test fails if they drift apart).
 export const riskLevel = (n) => (n >= 85 ? "critical" : n >= 65 ? "high" : n >= 40 ? "medium" : "low");

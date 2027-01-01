@@ -9,6 +9,7 @@ from pydantic import BaseModel, field_validator
 from app import store
 from app.ai.analysis_store import run_ai_analysis
 from app.alerts.notifier import notify_if_needed
+from app.core.severity import HIGH_MIN
 from app.auth.deps import get_current_user, require_admin, require_ingest, require_simulator
 from app.detection.engine import RULES
 from app.pipeline.event_pipeline import process_event
@@ -177,7 +178,7 @@ def stats():
         by_sev[i["severity"]] = by_sev.get(i["severity"], 0) + 1
     return {
         "events": len(events),
-        "high_risk": sum(1 for e in events if e["risk_score"] >= 70),
+        "high_risk": sum(1 for e in events if e["risk_score"] >= HIGH_MIN),
         "open_incidents": sum(1 for i in incidents if i["status"] == "OPEN"),
         "reports_ready": sum(1 for e in events if e["ai_status"] == "completed"),
         "by_type": by_type,
