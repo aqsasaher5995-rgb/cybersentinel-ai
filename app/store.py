@@ -57,6 +57,16 @@ def group_count(kind: str, path: str) -> dict:
     return {k: n for k, n in rows if k is not None}
 
 
+def detection_counts() -> dict:
+    """{rule id: how many times it fired} over ALL events, counted inside the database."""
+    with _lock:
+        rows = _db.execute(
+            "SELECT json_extract(d.value, '$.type'), COUNT(*) "
+            "FROM records, json_each(records.body, '$.detections') AS d WHERE records.kind='event' GROUP BY 1"
+        ).fetchall()
+    return dict(rows)
+
+
 def all(kind: str, limit: int = 500):
     with _lock:
         rows = _db.execute(

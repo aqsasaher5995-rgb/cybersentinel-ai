@@ -160,10 +160,7 @@ def list_incidents():
 
 @router.get("/rules", dependencies=[Depends(get_current_user)])
 def rules():
-    hits = {}
-    for e in store.all("event"):
-        for d in e["detections"]:
-            hits[d["type"]] = hits.get(d["type"], 0) + 1
+    hits = store.detection_counts()
     return [{**r, "hits": hits.get(r["id"], 0)} for r in RULES]
 
 

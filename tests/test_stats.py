@@ -67,3 +67,16 @@ def test_sql_injection_through_values_is_harmless(client, admin):
     bulk_events(2)
     assert store.count("event", "$.ai_status", "=", "x' OR '1'='1") == 0
     assert store.count("event") == 2
+
+
+def test_rule_hits_are_not_capped_at_500(client, admin):
+    rows = []
+    for _ in range(1200):
+        rid = str(uuid.uuid4())
+        rows.append(("event", rid, json.dumps({"event_id": rid, "detections": [{"type": "BRUTE_FORCE"}]})))
+    with store._lock:
+        store._db.executemany("INSERT INTO records(kind, id, body) VALUES (?,?,?)", rows)
+        store._db.commit()
+    hits = {r["id"]: r["hits"] for r in client.get("/rules", headers=admin).json()}
+    assert hits["BRUTE_FORCE"] == 1200
+    assert hits["PORT_SCAN"] == 0
