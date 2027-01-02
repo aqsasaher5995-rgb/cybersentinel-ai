@@ -6,6 +6,7 @@ from app.core.config import DB_PATH
 
 _lock = threading.Lock()
 _db = sqlite3.connect(DB_PATH, check_same_thread=False)
+_db.execute("PRAGMA temp_store = MEMORY")
 _db.execute(
     "CREATE TABLE IF NOT EXISTS records (kind TEXT, id TEXT, seq INTEGER PRIMARY KEY AUTOINCREMENT, body TEXT)"
 )

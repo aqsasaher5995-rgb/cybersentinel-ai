@@ -80,3 +80,9 @@ def test_rule_hits_are_not_capped_at_500(client, admin):
     hits = {r["id"]: r["hits"] for r in client.get("/rules", headers=admin).json()}
     assert hits["BRUTE_FORCE"] == 1200
     assert hits["PORT_SCAN"] == 0
+    
+
+def test_sqlite_keeps_its_temporary_work_in_memory():
+    """A Windows machine whose TEMP folder was unwritable made /stats fail with 'unable to open database file'.
+    2 means MEMORY: no temp files are ever needed."""
+    assert store._db.execute("PRAGMA temp_store").fetchone()[0] == 2
