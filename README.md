@@ -167,3 +167,22 @@ dashboard and the API on one address, in `DEMO_MODE`: sample events are created 
 read-only demo login shown on the sign-in page, and they can run simulated attacks. Free services sleep after 15 idle minutes
 (about a minute to wake) and lose their data on restart. This is a demo, not production hosting. Creating it through
 **New > Blueprint** (`render.yaml`) may ask for a payment card to verify your identity; the Web Service route may not.
+## Screenshots
+
+### 1. Security Operations Dashboard
+
+Overview of processed events, high-risk events, open incidents, and AI reports.
+
+![CyberSentinel Dashboard](dashboard.png)
+
+### 2. Slow Attack Detection Through Event Correlation
+
+Slow attack caught by correlation: no single event crossed the threshold.
+
+![Slow Attack Correlation](slow-attack-correlation.png)
+
+### 3. Incident Management
+
+Security events grouped into incidents for investigation and response.
+
+![CyberSentinel Incidents](incidents.png)
