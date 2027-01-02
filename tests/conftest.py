@@ -27,6 +27,7 @@ def clean_state(monkeypatch):
         store._db.commit()
     corr_engine.event_store.clear()
     auth_routes._fails.clear()
+    auth_routes._ip_fails.clear()
     notifier._last_sent.clear()
     monkeypatch.setattr("app.ai.analysis_store.time.sleep", lambda s: None)   # skip the 2s "typing" pause
 

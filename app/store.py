@@ -68,6 +68,37 @@ def detection_counts() -> dict:
     return dict(rows)
 
 
+def unfinished_reports() -> list:
+    """Ids of events whose AI report never finished (for example the server stopped half way)."""
+    with _lock:
+        rows = _db.execute(
+            "SELECT id FROM records WHERE kind='event' "
+            "AND json_extract(body, '$.ai_status') IN ('pending', 'processing') ORDER BY seq"
+        ).fetchall()
+    return [r[0] for r in rows]
+
+
+def purge_older_than(cutoff: str) -> int:
+    """Delete monitoring data from before `cutoff` (ISO time). Incidents that are not closed, and the event
+    each one links to, are kept. Users, settings and the audit log are never touched."""
+    with _lock:
+        total = 0
+        for sql in (
+            "DELETE FROM records WHERE kind='incident' AND json_extract(body, '$.status')='CLOSED' "
+            "AND julianday(json_extract(body, '$.closed_at')) < julianday(?)",
+            "DELETE FROM records WHERE kind='event' AND julianday(json_extract(body, '$.created_at')) < julianday(?) "
+            "AND id NOT IN (SELECT json_extract(body, '$.event_id') FROM records WHERE kind='incident' "
+            "AND json_extract(body, '$.status')!='CLOSED')",
+            "DELETE FROM records WHERE kind='notification' AND julianday(json_extract(body, '$.sent_at')) < julianday(?)",
+        ):
+            total += _db.execute(sql, (cutoff,)).rowcount
+        total += _db.execute(
+            "DELETE FROM records WHERE kind='report' AND id NOT IN (SELECT id FROM records WHERE kind='event')"
+        ).rowcount
+        _db.commit()
+    return total
+
+
 def all(kind: str, limit: int = 500):
     with _lock:
         rows = _db.execute(

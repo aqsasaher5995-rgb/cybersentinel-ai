@@ -4,7 +4,7 @@ from fastapi import Depends, Header, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from app.auth import users
-from app.auth.tokens import read_token
+from app.auth.tokens import password_stamp, read_token
 from app.core import config
 
 bearer = HTTPBearer(auto_error=False)
@@ -14,9 +14,9 @@ _401 = {"WWW-Authenticate": "Bearer"}
 def get_current_user(creds: HTTPAuthorizationCredentials = Depends(bearer)) -> dict:
     if not creds:
         raise HTTPException(401, "Login required", headers=_401)
-    username = read_token(creds.credentials)
-    user = users.get_user(username) if username else None
-    if not user:
+    claims = read_token(creds.credentials)
+    user = users.get_user(claims["sub"]) if claims else None
+    if not user or not hmac.compare_digest(str(claims["pv"]).encode(), password_stamp(user["password_hash"]).encode()):
         raise HTTPException(401, "Session expired or invalid. Please log in again.", headers=_401)
     return user
 

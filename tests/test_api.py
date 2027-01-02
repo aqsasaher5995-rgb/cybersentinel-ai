@@ -110,4 +110,4 @@ def test_stats_and_rules(client, admin):
     client.post("/simulate/brute-force", headers=admin)
     assert client.get("/stats", headers=admin).json()["events"] == 1
     hits = {r["id"]: r["hits"] for r in client.get("/rules", headers=admin).json()}
-    assert hits["BRUTE_FORCE"] == 1 and len(hits) == 5
+    assert hits["BRUTE_FORCE"] == 1 and len(hits) == 6

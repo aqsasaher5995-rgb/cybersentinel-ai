@@ -2,13 +2,18 @@ import { Link, useParams } from "react-router-dom";
 import { useApi, pretty, fmtTime } from "../api";
 import { AiTag, Empty, Panel, RiskRing, Tag } from "../components/ui";
 
+// Models write headings in slightly different ways: "2. ATTACK TYPE", "2. ATTACK TYPE:", "**2. ATTACK TYPE:** text".
+const SECTION = /\n(?=[#* ]*[1-8][.)]\s*\**(?:THREAT|ATTACK|SEVERITY|TECHNICAL|RISK|INVESTIGATION|MITIGATION|FINAL))/;
+const HEADING = /^[#* ]*[1-8][.)]\s*\**([A-Z][A-Z ]*[A-Z])\**\s*:?\**\s*(.*)$/;
+
 export function ReportBody({ text }) {
-  const parts = text.split(/\n(?=\d\.\s[A-Z ]+\n)/);
   return (
     <div className="report">
-      {parts.map((p, i) => {
-        const [head, ...rest] = p.trim().split("\n");
-        return <section key={i}><h4>{head.replace(/^\d\.\s/, "")}</h4><p>{rest.join("\n").trim()}</p></section>;
+      {text.trim().split(SECTION).map((p, i) => {
+        const [first, ...rest] = p.trim().split("\n");
+        const m = first.match(HEADING);
+        const body = (m ? [m[2], ...rest] : [first, ...rest]).join("\n").trim();
+        return <section key={i}>{m && <h4>{m[1]}</h4>}<p>{body}</p></section>;
       })}
     </div>
   );

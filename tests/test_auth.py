@@ -168,7 +168,7 @@ def test_list_users_never_shows_hashes(client, admin, analyst):
 def test_cannot_delete_self_or_last_admin(client, admin):
     assert client.delete("/auth/users/boss", headers=admin).status_code == 400
     users.create_user("boss2", "correct-horse-1", "admin")
-    other = {"Authorization": "Bearer " + tokens.create_token("boss2")}
+    other = {"Authorization": "Bearer " + tokens.create_token("boss2", users.get_user("boss2")["password_hash"])}
     assert client.delete("/auth/users/boss", headers=other).status_code == 200       # fine: boss2 remains admin
     assert client.delete("/auth/users/ghost", headers=other).status_code == 404
 

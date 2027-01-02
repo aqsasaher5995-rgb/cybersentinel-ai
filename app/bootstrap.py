@@ -1,8 +1,10 @@
 """Things that happen when the server starts: create the first accounts, and fill a demo with sample events."""
 import copy
 import logging
+import time
+from datetime import datetime, timedelta, timezone
 
-from app import store
+from app import audit, store
 from app.auth import users
 from app.core import config
 
@@ -26,6 +28,33 @@ def ensure_accounts() -> list:
         except users.UserError as e:
             log.error("Startup %s account '%s' was not created: %s", role, name, e)   # never log the password
     return created
+
+
+def resume_reports(event_ids: list) -> int:
+    from app.ai.analysis_store import run_ai_analysis
+    for event_id in event_ids:
+        run_ai_analysis(event_id)
+    return len(event_ids)
+
+
+def purge_old_data() -> int:
+    if config.RETENTION_DAYS <= 0:
+        return 0
+    cutoff = datetime.now(timezone.utc) - timedelta(days=config.RETENTION_DAYS)
+    removed = store.purge_older_than(cutoff.isoformat())
+    if removed:
+        audit.record("retention_purge", "system", target=f"{removed} records older than {config.RETENTION_DAYS} days")
+    return removed
+
+
+def retention_loop():
+    """Runs for the life of the server: once at start, then once a day."""
+    while True:
+        try:
+            purge_old_data()
+        except Exception:
+            log.exception("Retention clean-up failed; will try again tomorrow")
+        time.sleep(24 * 3600)
 
 
 def _demo_events() -> list:

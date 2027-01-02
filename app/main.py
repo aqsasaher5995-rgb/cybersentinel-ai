@@ -6,7 +6,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
-from app import bootstrap
+from app import bootstrap, store
 from app.core import config
 from app.core.config import AI_MODE, CORS_ORIGINS
 from app.routes.alerts import router as alerts_router
@@ -16,6 +16,11 @@ from app.routes.ingest import router
 @asynccontextmanager
 async def lifespan(_app):
     bootstrap.ensure_accounts()
+    unfinished = store.unfinished_reports()     # read now, before new requests add their own pending events
+    if unfinished:
+        threading.Thread(target=bootstrap.resume_reports, args=(unfinished,), daemon=True).start()
+    if config.RETENTION_DAYS > 0:
+        threading.Thread(target=bootstrap.retention_loop, daemon=True).start()
     if config.DEMO_MODE:   # in the background, so the server answers right away
         threading.Thread(target=bootstrap.seed_demo, daemon=True).start()
     yield

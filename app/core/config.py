@@ -17,6 +17,9 @@ INGEST_KEY = os.getenv("INGEST_KEY", "")
 # AbuseIPDB key for real IP reputation. If empty, only a small built-in demo list is used.
 ABUSEIPDB_KEY = os.getenv("ABUSEIPDB_KEY", "")
 
+# Delete events, reports, alert history and CLOSED incidents older than this many days. 0 (default) keeps everything.
+RETENTION_DAYS = int(os.getenv("RETENTION_DAYS") or "0")
+
 # --- Alerts: a message to your phone or inbox when something dangerous happens -------------------
 # Telegram: create a bot with @BotFather, then message it once and read your chat id from the bot's getUpdates.
 TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "")

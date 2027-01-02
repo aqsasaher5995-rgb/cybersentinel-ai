@@ -1,3 +1,4 @@
+import threading
 import uuid
 from datetime import datetime, timedelta, timezone
 
@@ -7,6 +8,9 @@ from app.intelligence.correlation_engine import is_brute_force
 
 DEDUP_WINDOW = timedelta(minutes=15)
 STATUSES = ("OPEN", "ACKNOWLEDGED", "CLOSED")
+# Held while an incident is read, changed and written back, so parallel events cannot overwrite each other.
+# Works within one server process only.
+lock = threading.RLock()
 
 
 def _severity(score: int) -> str:
@@ -14,6 +18,11 @@ def _severity(score: int) -> str:
 
 
 def set_status(incident_id: str, status: str, by: str):
+    with lock:
+        return _set_status(incident_id, status, by)
+
+
+def _set_status(incident_id: str, status: str, by: str):
     """Acknowledge, close or reopen an incident. A closed incident no longer absorbs new events:
     the next attack from the same source opens a fresh one."""
     inc = store.get("incident", incident_id)
