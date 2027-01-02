@@ -2,6 +2,9 @@ services:
   api:
     build: .
     env_file: .env
+    environment:
+      # Only Caddy can reach this container, so trust it to say who the real visitor is (used by the login limits).
+      FORWARDED_ALLOW_IPS: "*"
     volumes:
       - data:/data
     restart: unless-stopped        # not published to the internet: only the web container can reach it

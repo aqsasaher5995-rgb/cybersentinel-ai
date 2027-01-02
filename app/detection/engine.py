@@ -13,6 +13,8 @@ RULES = [
      "logic": "LOGIN_SUCCESS flagged as new_country"},
     {"id": "DATA_EXFILTRATION", "title": "Large outbound transfer", "severity": "HIGH",
      "logic": "DATA_TRANSFER above 500 MB to an external host"},
+    {"id": "BRUTE_FORCE_SUCCESS", "title": "Login succeeded after brute force", "severity": "CRITICAL",
+     "logic": f"LOGIN_SUCCESS after {BRUTE_FORCE_ATTEMPTS} or more failed attempts from the same IP within 5 minutes"},
 ]
 
 

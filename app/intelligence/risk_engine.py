@@ -1,3 +1,4 @@
+from app.core.severity import CRITICAL_MIN
 from app.intelligence.correlation_engine import is_brute_force
 
 SEVERITY_POINTS = {"LOW": 10, "MEDIUM": 30, "HIGH": 50, "CRITICAL": 65}
@@ -16,4 +17,6 @@ def calculate_risk(event, detections, correlation, enrichment=None):
             score += 25 if correlation.get("severity") == "HIGH" else 10
     if enrichment and enrichment.get("reputation") == "suspicious":
         score += 25 if enrichment.get("abuse_score", 0) >= 75 else 15
+    if any(d.get("type") == "BRUTE_FORCE_SUCCESS" for d in detections or []):
+        score = max(score, CRITICAL_MIN)              # a probable break-in is never less than CRITICAL
     return min(score, 100)

@@ -69,10 +69,20 @@ RULES:
 - Clearly state when information is unavailable.
 - Distinguish confirmed evidence from possible explanations.
 - Do not claim system compromise unless supplied evidence confirms it.
+- target_system is OUR system named in the event. It is never the external or remote destination.
+- If the destination of a transfer is not supplied, say it is unknown.
+- Do not say data is sensitive unless the supplied data says so.
 """
 
 
 PLAYBOOK = {
+    "BRUTE_FORCE_SUCCESS": ("Probable account compromise after brute force",
+                            ["Confirm with the account owner whether this login was theirs",
+                             "Review commands and sessions after the successful login",
+                             "Check for new keys, users or scheduled tasks"],
+                            ["End active sessions and reset the account credentials",
+                             "Block the source IP",
+                             "Isolate the host if the login was not authorised"]),
     "BRUTE_FORCE": ("Credential brute-force attack",
                     ["Review authentication logs for the source IP and targeted accounts",
                      "Check whether any attempt succeeded after the failures",

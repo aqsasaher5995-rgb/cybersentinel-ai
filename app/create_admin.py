@@ -5,6 +5,7 @@
 import getpass
 import sys
 
+from app import audit
 from app.auth import users
 
 
@@ -19,9 +20,11 @@ def main():
         existing = users.get_user(name)
         if existing:
             users.set_password(name, pw)
+            audit.record("password_reset_cli", "cli", target=existing["username"])
             print(f"Password updated for existing user '{existing['username']}' (role unchanged: {existing['role']}).")
         else:
             users.create_user(name, pw, "admin")
+            audit.record("user_created", "cli", target=f"{name.strip().lower()} (admin)")
             print(f"Admin '{name.strip().lower()}' created. You can now log in.")
     except users.UserError as e:
         sys.exit(f"Error: {e}")

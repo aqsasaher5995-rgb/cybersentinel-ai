@@ -58,6 +58,11 @@ class CorrelationEngine:
         for ip in [ip for ip, evs in self.event_store.items() if not evs or evs[-1]["timestamp"] <= cutoff]:
             del self.event_store[ip]
 
+    def recent_failed_attempts(self, ip) -> int:
+        cutoff = self._now() - WINDOW
+        with self._lock:
+            return sum(e["attempts"] for e in self.event_store.get(ip, []) if e["timestamp"] > cutoff)
+
     def detect_patterns(self, event):
         ip = event.get("source_ip")
         cutoff = self._now() - WINDOW

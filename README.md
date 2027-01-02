@@ -8,7 +8,7 @@ creation, then an AI analyst writes a report. React frontend, FastAPI backend, S
 **Pages:** Landing, Dashboard, Event console, Event detail, Incidents, Detections, AI reports, Users (admin)
 
 ## Pipeline
-Ingest → Detect (5 rules) → Correlate (5-minute window per IP, counts failed attempts across events) → Enrich (threat intel) → Score 0-100 → Incident → AI report
+Ingest → Detect (6 rules) → Correlate (5-minute window per IP, counts failed attempts across events) → Enrich (threat intel) → Score 0-100 → Incident → AI report
 
 ## Run it locally
 ```bash
@@ -17,7 +17,7 @@ python -m venv venv && source venv/bin/activate      # Windows: venv\Scripts\act
 pip install -r requirements.txt
 uvicorn app.main:app --reload                        # http://127.0.0.1:8000/docs
 
-# 2. Frontend (second terminal)
+# 2. Frontend (second terminal, needs Node 22.12+)
 cd soc-dashboard
 npm install
 npm start                                            # http://localhost:3000
@@ -40,7 +40,7 @@ Use your own `/var/log/auth.log` the same way. Timestamps use the time of replay
 | `ollama` | Uses a local model. Run `ollama pull mistral`, then `AI_MODE=ollama uvicorn app.main:app` |
 
 ## Settings (environment variables)
-`AI_MODE`, `OLLAMA_URL`, `OLLAMA_MODEL`, `DB_PATH`, `CORS_ORIGINS` (comma-separated site URLs), `JWT_SECRET`, `INGEST_KEY`, the alert settings in `.env.example`, and for the
+`AI_MODE`, `OLLAMA_URL`, `OLLAMA_MODEL`, `DB_PATH`, `RETENTION_DAYS` (delete old events, reports, alert history and closed incidents; 0 = keep everything), `CORS_ORIGINS` (comma-separated site URLs), `JWT_SECRET`, `INGEST_KEY`, the alert settings in `.env.example`, and for the
 frontend `REACT_APP_API_URL`.
 
 ## Live log agent
@@ -114,12 +114,13 @@ Optional settings: `JWT_SECRET` (signing secret; if unset one is generated once 
 ## Security notes
 - Passwords are hashed with scrypt and a random salt per user. Login tokens are signed (JWT) and expire.
 - After 5 wrong passwords from one address for one username, that pair is locked for 5 minutes. A missing user and a wrong password give the same error.
-- Roles are checked on the server for every request. A deleted user is locked out immediately, even with an old token.
+- Roles are checked on the server for every request. A deleted user is locked out immediately, even with an old token. Changing a password ends all older sessions.
 - `DELETE /reset` is admin only and clears events, incidents and reports but keeps user accounts.
 - Incoming events are validated (real IP address, known fields must be numbers, size limits) and bad input returns `422`.
 - Event text is treated as untrusted input in the AI prompt.
 - Without `ABUSEIPDB_KEY`, threat intel is only a small demo list.
-- Not done yet: HTTPS (needed before putting this on the internet), password reset by email, and audit logging.
+- Logins, failed logins, user and password changes, incident status changes and data resets are written to an audit log (admin page **Audit log**, or `GET /auth/audit`). It survives `DELETE /reset`, but it lives in the same database, so it is not tamper-proof.
+- Not done yet: password reset by email. HTTPS comes with the Docker Compose setup below.
 
 ## Deploy
 - **Backend:** Render, Railway or Fly.io using the included `Dockerfile`. Set `CORS_ORIGINS` to your site URL.

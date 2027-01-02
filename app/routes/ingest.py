@@ -3,10 +3,10 @@ import random
 import re
 from typing import Any, Dict, Literal
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
 from pydantic import BaseModel, field_validator
 
-from app import store
+from app import audit, store
 from app.ai.analysis_store import run_ai_analysis
 from app.alerts.notifier import notify_if_needed
 from app.core.severity import HIGH_MIN
@@ -146,10 +146,11 @@ class IncidentUpdate(BaseModel):
 
 
 @router.patch("/incidents/{incident_id}")
-def update_incident(incident_id: str, body: IncidentUpdate, admin: dict = Depends(require_admin)):
+def update_incident(incident_id: str, body: IncidentUpdate, request: Request, admin: dict = Depends(require_admin)):
     inc = incident_service.set_status(incident_id, body.status, admin["username"])
     if inc is None:
         raise HTTPException(404, "No such incident")
+    audit.record(f"incident_{body.status.lower()}", admin["username"], request, incident_id)
     return inc
 
 
@@ -190,8 +191,9 @@ def stats():
     }
 
 
-@router.delete("/reset", dependencies=[Depends(require_admin)])
-def reset():
+@router.delete("/reset")
+def reset(request: Request, admin: dict = Depends(require_admin)):
     """Admin only. Clears events, incidents and reports. User accounts are kept."""
     store.clear()
+    audit.record("data_reset", admin["username"], request)
     return {"status": "cleared"}

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 // REACT_APP_API_URL wins when the API lives on another address. On your own PC the dev server (port 3000) talks to
 // port 8000. Anywhere else the site talks to the server it was loaded from (single-container hosting).
 const devServer = window.location.port === "3000";
-export const API_BASE = process.env.REACT_APP_API_URL || (devServer ? "http://127.0.0.1:8000" : "");
+export const API_BASE = import.meta.env.REACT_APP_API_URL || (devServer ? "http://127.0.0.1:8000" : "");
 
 export const api = axios.create({
   baseURL: API_BASE,

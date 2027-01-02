@@ -5,6 +5,7 @@ import Layout from "./components/Layout";
 import Landing from "./pages/Landing";
 import Login from "./pages/Login";
 import Users from "./pages/Users";
+import Audit from "./pages/Audit";
 import Dashboard from "./pages/Dashboard";
 import Events from "./pages/Events";
 import EventDetail from "./pages/EventDetail";
@@ -27,6 +28,7 @@ export default function App() {
             <Route path="/detections" element={<Detections />} />
             <Route path="/reports" element={<Reports />} />
             <Route path="/users" element={<RequireAuth admin><Users /></RequireAuth>} />
+            <Route path="/audit" element={<RequireAuth admin><Audit /></RequireAuth>} />
           </Route>
         </Routes>
       </HashRouter>

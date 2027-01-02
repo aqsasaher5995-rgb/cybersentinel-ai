@@ -13,7 +13,7 @@ const NAV = [
 export default function Layout() {
   const { data: health, error } = useApi("/health", 10000);
   const { user, logout } = useAuth();
-  const nav = user?.role === "admin" ? [...NAV, ["/users", "Users"]] : NAV;
+  const nav = user?.role === "admin" ? [...NAV, ["/users", "Users"], ["/audit", "Audit log"]] : NAV;
   return (
     <div className="shell">
       <aside className="side">
