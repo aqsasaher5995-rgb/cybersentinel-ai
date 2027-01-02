@@ -3,7 +3,9 @@
 A small security operations platform. Events go through detection, correlation, risk scoring and incident
 creation, then an AI analyst writes a report. React frontend, FastAPI backend, SQLite storage.
 
-**Pages:** Landing, Dashboard, Event console, Event detail, Incidents, Detections, AI reports
+> **Status: working prototype (beta).** It runs end to end on real SSH logs and has automated tests. The demo data in screenshots is simulated. It is not yet hardened for production: see *Security notes* for what is still missing.
+
+**Pages:** Landing, Dashboard, Event console, Event detail, Incidents, Detections, AI reports, Users (admin)
 
 ## Pipeline
 Ingest → Detect (5 rules) → Correlate (5-minute window per IP, counts failed attempts across events) → Enrich (threat intel) → Score 0-100 → Incident → AI report
@@ -71,7 +73,7 @@ every other IP shows "unknown" (never "clean", because it was not checked).
 ## Tests
 ```bash
 pip install -r requirements-dev.txt
-python -m pytest tests -q          # about 100 tests, no network or keys needed
+python -m pytest tests -q          # 180+ tests, no network or keys needed
 ```
 
 ## How scoring treats slow attacks
@@ -165,10 +167,3 @@ dashboard and the API on one address, in `DEMO_MODE`: sample events are created 
 read-only demo login shown on the sign-in page, and they can run simulated attacks. Free services sleep after 15 idle minutes
 (about a minute to wake) and lose their data on restart. This is a demo, not production hosting. Creating it through
 **New > Blueprint** (`render.yaml`) may ask for a payment card to verify your identity; the Web Service route may not.
-
-## Hugging Face Spaces (Docker Spaces now need a paid plan)
-`deploy/huggingface/` has the `Dockerfile` and `README.md` for a Docker Space. A Space needs these files at its root:
-`Dockerfile`, `README.md` (the one in that folder), `requirements.txt`, `app/`, and `static/` (the built dashboard:
-run `npm run build` in `soc-dashboard` and copy the `build` folder's contents into `static/`). Add `ADMIN_USERNAME` and
-`ADMIN_PASSWORD` as Secrets in the Space settings. Free Spaces sleep after 48 idle hours and lose their data on restart;
-the sample data is rebuilt at every start. Set `STATIC_DIR` to make any deployment serve the dashboard from the API.
